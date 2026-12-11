@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="영업 마감 청소 게임">
+  <meta name="theme-color" content="#0d1317">
+  <title>마감 청소</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-phase="START">
+  <button id="mute-btn" class="mute-btn" type="button" aria-pressed="false" aria-label="소리 끄기">🔊</button>
+
+  <main id="app">
+
+    <!-- 시작 -->
+    <section id="screen-start" class="dialog dialog-wide start-dialog" aria-labelledby="start-title">
+      <h2 id="start-title">마감 청소</h2>
+      <div class="start-body">
+        <div class="start-preview" role="img" aria-label="조작 예시: 쓰레기는 왼쪽 쓰레기통으로, 비품과 분실물은 오른쪽 보관함으로 보냅니다">
+          <div class="arena is-start-preview" aria-hidden="true">
+            <div class="zone-col zone-trash">
+              <div class="zone-icon">
+                <img class="zone-svg zone-icon-mono" src="assets/icons/ui-trash-bin-mono.svg" alt="">
+                <img class="zone-svg zone-icon-color" src="assets/icons/ui-trash-bin.svg" alt="">
+              </div>
+              <strong class="zone-title">쓰레기통</strong>
+              <span class="zone-sub">쓰레기</span>
+            </div>
+
+            <div class="card-stage">
+              <div class="swipe-rail is-left"><span data-rail="left"></span><span class="rail-label">버리기</span></div>
+              <div class="swipe-rail is-right"><span data-rail="right"></span><span class="rail-label">보관</span></div>
+              <div class="deck-stack"><div class="deck-back b1"></div><div class="deck-back b2"></div></div>
+              <div class="card-slot">
+                <div class="sort-card is-preview is-demo-trash" data-card-kind="trash">
+                  <div class="card-art"><img class="card-svg" src="assets/icons/empty-cork.svg" alt=""></div>
+                  <div class="card-name">빈 코르크</div>
+                  <div class="card-timer-track is-hidden"></div>
+                </div>
+                <div class="sort-card is-preview is-demo-keep" data-card-kind="hazard">
+                  <div class="card-art"><img class="card-svg" src="assets/icons/wine-glass.svg" alt=""></div>
+                  <div class="card-name">와인잔</div>
+                  <div class="card-timer-track is-hidden"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="zone-col zone-storage">
+              <div class="zone-icon">
+                <img class="zone-svg zone-icon-mono" src="assets/icons/ui-storage-box-mono.svg" alt="">
+                <img class="zone-svg zone-icon-color" src="assets/icons/ui-storage-box.svg" alt="">
+              </div>
+              <strong class="zone-title">보관함</strong>
+              <span class="zone-sub">비품 · 분실물</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="start-rule">쓰레기는 <strong class="hl is-trash">왼쪽</strong>, 비품과 분실물은 <strong class="hl is-storage">오른쪽</strong></p>
+        <p class="start-rule">
+          <strong class="hl is-gold">30초</strong> 안에 좌우로 드래그 · 분실물 보관 <strong class="hl is-reward">+10점</strong>
+        </p>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-records" class="btn btn-neutral" type="button">점수 기록</button>
+        <button id="btn-tutorial" class="btn btn-neutral" type="button" hidden>튜토리얼 다시 보기</button>
+        <button id="btn-start" class="btn btn-primary" type="button">게임 시작</button>
+      </div>
+    </section>
+
+    <!-- 튜토리얼, 카운트다운, 본게임, 마무리 연출 -->
+    <section id="screen-play" class="dialog sort-dialog" data-phase="TUTORIAL" aria-labelledby="play-title" hidden>
+      <div class="sort-header">
+        <h2 id="play-title">청소</h2>
+        <div class="sort-stats">
+          <div id="score-box" class="stat-box stat-score">
+            <span class="stat-label">점수</span>
+            <strong id="score-text" class="stat-num">0</strong>
+            <span id="score-pop" class="score-pop" aria-hidden="true">+1</span>
+          </div>
+          <div id="timer-box" class="stat-box stat-timer">
+            <span class="stat-label">남은 시간</span>
+            <div class="bar-track is-timer"><div id="timer-bar" class="timer-bar" style="width:100%"></div></div>
+            <strong id="timer-text" class="stat-num">30.0초</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="arena" class="arena">
+        <button id="zone-left" class="zone-col zone-trash" type="button" data-zone-dir="left" aria-label="쓰레기통, 쓰레기, 왼쪽 방향키">
+          <span class="zone-icon" aria-hidden="true">
+            <img class="zone-svg zone-icon-mono" src="assets/icons/ui-trash-bin-mono.svg" alt="" draggable="false">
+            <img class="zone-svg zone-icon-color" src="assets/icons/ui-trash-bin.svg" alt="" draggable="false">
+          </span>
+          <strong class="zone-title">쓰레기통</strong>
+          <span class="zone-sub">쓰레기</span>
+        </button>
+
+        <div id="stage" class="card-stage">
+          <div class="swipe-rail is-left" aria-hidden="true"><span data-rail="left"></span><span class="rail-label">버리기</span></div>
+          <div class="swipe-rail is-right" aria-hidden="true"><span data-rail="right"></span><span class="rail-label">보관</span></div>
+          <div id="deck" class="deck-stack" aria-hidden="true"><div class="deck-back b1"></div><div class="deck-back b2"></div></div>
+          <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
+          <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+          <div id="card-slot" class="card-slot"></div>
+        </div>
+
+        <button id="zone-right" class="zone-col zone-storage" type="button" data-zone-dir="right" aria-label="보관함, 비품과 분실물, 오른쪽 방향키">
+          <span class="zone-icon" aria-hidden="true">
+            <img class="zone-svg zone-icon-mono" src="assets/icons/ui-storage-box-mono.svg" alt="" draggable="false">
+            <img class="zone-svg zone-icon-color" src="assets/icons/ui-storage-box.svg" alt="" draggable="false">
+          </span>
+          <strong class="zone-title">보관함</strong>
+          <span class="zone-sub">비품 · 분실물</span>
+        </button>
+      </div>
+
+      <div id="feedback" class="sort-feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 결과 -->
+    <section id="screen-result" class="dialog dialog-compact result-dialog" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">시간 종료!</h2>
+      <div class="result-body">
+        <p id="result-banner" class="best-banner" hidden>🏆 최고 기록 갱신!</p>
+        <div class="result-score-box">
+          <span class="result-score-label">최종 점수</span>
+          <strong id="result-score" class="result-score">0</strong>
+        </div>
+        <dl class="result-stats">
+          <div class="result-stat-row"><dt>맞힌 수</dt><dd id="result-correct">0</dd></div>
+          <div class="result-stat-row"><dt>틀린 수</dt><dd id="result-wrong">0</dd></div>
+          <div class="result-stat-row"><dt>최고 점수</dt><dd id="result-best">0</dd></div>
+        </dl>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-home" class="btn btn-neutral" type="button">처음으로</button>
+        <button id="btn-retry" class="btn btn-primary" type="button" data-autofocus>다시 하기</button>
+      </div>
+    </section>
+
+    <!-- 점수 기록 -->
+    <section id="screen-records" class="dialog dialog-compact result-dialog" aria-labelledby="records-title" hidden>
+      <h2 id="records-title">점수 기록</h2>
+      <div class="result-body">
+        <div class="result-score-box">
+          <span class="result-score-label">최고 점수</span>
+          <strong id="records-best" class="result-score">-</strong>
+        </div>
+        <h3 class="sub-title">최근 10판</h3>
+        <ol id="records-list" class="records-list"></ol>
+        <p id="records-empty" class="records-empty" hidden>아직 기록이 없어요</p>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-records-back" class="btn btn-neutral" type="button">뒤로</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="sfx.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
